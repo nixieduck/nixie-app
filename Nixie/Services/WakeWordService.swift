@@ -36,7 +36,7 @@ final class WakeWordService: NSObject {
         case capturing
     }
 
-    private init() {
+    private override init() {
         super.init()
     }
 
@@ -69,7 +69,7 @@ final class WakeWordService: NSObject {
                 completion(false)
                 return
             }
-            AVAudioApplication.requestRecordPermission { granted in
+            AVAudioSession.sharedInstance().requestRecordPermission { granted in
                 completion(granted)
             }
         }

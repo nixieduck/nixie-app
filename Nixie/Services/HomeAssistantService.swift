@@ -80,7 +80,7 @@ final class HomeAssistantService {
         // Pull out a JSON array from the response
         if let start = text.range(of: "["),
            let end = text.range(of: "]", options: .backwards) {
-            let json = String(text[start.lowerBound...end.upperBound])
+            let json = String(text[start.lowerBound...end.lowerBound])
             return json.data(using: .utf8)
         }
         return text.data(using: .utf8)

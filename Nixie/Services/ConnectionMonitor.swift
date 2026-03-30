@@ -39,7 +39,9 @@ final class ConnectionMonitor {
         pingTask?.cancel()
         pingTask = Task { [weak self] in
             while !Task.isCancelled {
-                await self?.ping()
+                if let self {
+                    await self.ping()
+                }
                 try? await Task.sleep(for: .seconds(30))
             }
         }

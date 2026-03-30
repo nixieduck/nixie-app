@@ -76,7 +76,7 @@ final class StatusViewModel {
     private func extractJSON(from text: String) -> Data? {
         if let start = text.range(of: "{"),
            let end = text.range(of: "}", options: .backwards) {
-            let json = String(text[start.lowerBound...end.upperBound])
+            let json = String(text[start.lowerBound...end.lowerBound])
             return json.data(using: .utf8)
         }
         return nil

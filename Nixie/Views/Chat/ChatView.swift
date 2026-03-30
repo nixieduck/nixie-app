@@ -3,7 +3,6 @@ import SwiftUI
 struct ChatView: View {
     @State private var vm = ChatViewModel()
     @Environment(WakeWordService.self) var wakeWord
-    @Environment(ZeroClawService.self) var zeroclaw
     @Environment(\.colorScheme) var scheme
 
     var body: some View {

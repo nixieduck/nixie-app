@@ -2,7 +2,6 @@ import SwiftUI
 
 struct DashboardView: View {
     @State private var vm = DashboardViewModel()
-    @Environment(ZeroClawService.self) var zeroclaw
     @Environment(ConnectionMonitor.self) var monitor
     @Environment(\.colorScheme) var scheme
 

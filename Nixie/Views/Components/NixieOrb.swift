@@ -36,7 +36,7 @@ private struct OrbParams {
 
     static let processing = OrbParams(
         noiseSpeed: 0.5,
-        glowPulsePeriod: 0,    // steady
+        glowPulsePeriod: 0,
         glowBrightness: 0.9,
         scalePulse: false,
         spinEffect: true,
@@ -85,8 +85,6 @@ struct NixieOrb: View {
     var size: CGFloat = NixieLayout.orbMiniSize
     var micLevel: Float = 0.0
 
-    @State private var time: Double = 0
-
     private var params: OrbParams { OrbParams.forState(state) }
 
     var body: some View {
@@ -104,6 +102,10 @@ struct NixieOrb: View {
     }
 
     // MARK: - Canvas Drawing
+    // GraphicsContext is a struct with mutating drawing methods.
+    // Copies share the same underlying drawing destination — drawing to any
+    // var-copy renders to the same canvas. We always use `var ctx = ctx` before
+    // calling fill/stroke/addFilter.
 
     private func drawOrb(context ctx: GraphicsContext, size: CGSize, time t: Double) {
         let center = CGPoint(x: size.width / 2, y: size.height / 2)
@@ -149,20 +151,6 @@ struct NixieOrb: View {
 
         var highlightCtx = ctx
         highlightCtx.blendMode = .plusLighter
-        let highlightGrad = Gradient(colors: [
-            Color.orbYellow.opacity(0.8),
-            Color.orbAmber.opacity(0.3),
-            Color.clear
-        ])
-        let highlight = RadialGradient(
-            gradient: highlightGrad,
-            center: UnitPoint(
-                x: highlightCenter.x / size.width,
-                y: highlightCenter.y / size.height
-            ),
-            startRadius: 0,
-            endRadius: radius * 0.3
-        )
         highlightCtx.fill(
             Path(ellipseIn: CGRect(
                 x: highlightCenter.x - radius * 0.3,
@@ -231,19 +219,16 @@ struct NixieOrb: View {
         }
         path.closeSubpath()
 
-        let grad = RadialGradient(
-            gradient: Gradient(colors: [innerColor, outerColor, Color.clear]),
-            center: UnitPoint(x: center.x / (radius * 2 + 20), y: center.y / (radius * 2 + 20)),
-            startRadius: 0,
-            endRadius: radius
-        )
-
+        // Blurred soft layer
         var blurredCtx = ctx
         blurredCtx.addFilter(.blur(radius: blurRadius))
         blurredCtx.fill(path, with: .color(innerColor.opacity(0.6)))
-        ctx.fill(path, with: .radialGradient(
+
+        // Sharp gradient layer — use var copy since fill() is mutating
+        var fillCtx = ctx
+        fillCtx.fill(path, with: .radialGradient(
             Gradient(colors: [innerColor, outerColor]),
-            center: CGPoint(x: center.x / (radius * 2), y: center.y / (radius * 2)),
+            center: center,
             startRadius: 0,
             endRadius: radius
         ))
@@ -264,7 +249,6 @@ struct NixieOrb: View {
     private var glowOpacity: Double {
         let base = params.glowBrightness
         if params.flickerEffect {
-            // Flicker: use time to modulate — deterministic enough for animation
             let flicker = PerlinNoise.noise(Date().timeIntervalSinceReferenceDate * 3, 42) * 0.3
             return max(0.1, base + flicker)
         }
